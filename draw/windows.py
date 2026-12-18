@@ -9,6 +9,10 @@ class pygamewindows:
         self.front = pygame.font.SysFont("nanumsquareround", 20, bold=True)
         self.state = "menu"
         self.stopped = False
+        self.lives = 3
+        self.score = 0
+        self.level = 1
+        self.time_left = 90
         self.menu_items = ["1 - Start Game", "2 - Highscores", "3 - Instructions", "4 - Exit"]
         size_ofbox = (270, 45)
         color_ofbox = (38, 36, 66)
@@ -21,6 +25,8 @@ class pygamewindows:
         highscores_img = pygame.image.load("highscores_celeste.png").convert()
         instructions_img = pygame.image.load("instructions_celeste.png").convert()
         hud_img = pygame.image.load("hud_celeste1.png").convert_alpha()
+        heart_img = pygame.image.load("heart_celeste.png").convert_alpha()
+        hud_font = pygame.font.SysFont("nanumsquareround", 16, bold=True)
 
         while self.running:
             for event in pygame.event.get():
@@ -44,7 +50,7 @@ class pygamewindows:
                 elif event.type == pygame.KEYDOWN and event.key == pygame.K_p and self.state == "game":
                     self.stopped = not self.stopped
             
-                
+
             self.screen.fill("Black")
             if self.state == "menu":
                 y = 0
@@ -58,8 +64,16 @@ class pygamewindows:
             elif self.state == "game":
                 self.screen.blit(game_img,(0,60)) 
                 self.screen.blit(hud_img, (0, 0))
-                text_test = self.front.render("GAME (Press M) test ", True, text_menucolor)
-                self.screen.blit(text_test, text_menupos)
+                for i in range(self.lives):
+                    self.screen.blit(heart_img,(136 + i * 24 , 20))
+
+                score_text = hud_font.render(f"Score: {self.score}     Lvl: {self.level}", True, (228, 224, 218))
+                time_txt = hud_font.render(f"{self.time_left}s", True, (242, 216, 152))
+                ctrl_txt = hud_font.render("P: Stop   N: Next", True, (202, 218, 226))
+
+                self.screen.blit(score_text, (246, 21))
+                self.screen.blit(time_txt, (442, 21))
+                self.screen.blit(ctrl_txt, (532, 21))
             elif self.state == "highscores":
                 self.screen.blit(highscores_img,(0,0)) 
                 text_test = self.front.render("highscores (Pess M) test", True, text_menucolor)
