@@ -14,7 +14,11 @@ class pygamewindows:
         pos_ofbox  = (100, 120)
         text_menucolor = (252, 233, 79)
         text_menupos = (70, 80)
-        background_img = pygame.image.load("menu_bg.png").convert()
+        background_img = pygame.image.load("menu_celeste.png").convert()
+        game_img = pygame.image.load("game_celeste.png").convert()
+        banner_img = pygame.image.load("btn_celeste.png").convert()
+        highscores_img = pygame.image.load("highscores_celeste.png").convert()
+        instructions_img = pygame.image.load("instructions_celeste.png").convert()
 
         while self.running:
             for event in pygame.event.get():
@@ -49,12 +53,15 @@ class pygamewindows:
                     self.screen.blit(text_menu, (pos_ofbox[0] + 15, pos_ofbox[1] + y + 10))
                     y = y + 70
             elif self.state == "game":
+                self.screen.blit(game_img,(0,0)) 
                 text_test = self.front.render("GAME (Press M) test ", True, text_menucolor)
                 self.screen.blit(text_test, text_menupos)
             elif self.state == "highscores":
+                self.screen.blit(highscores_img,(0,0)) 
                 text_test = self.front.render("highscores (Pess M) test", True, text_menucolor)
                 self.screen.blit(text_test, text_menupos)
             elif self.state == "instructions":
+                self.screen.blit(instructions_img,(0,0)) 
                 text_test = self.front.render("instructions (Press M) test", True, text_menucolor)
                 self.screen.blit(text_test, text_menupos)
             pygame.display.flip()
