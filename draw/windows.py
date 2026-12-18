@@ -10,10 +10,11 @@ class pygamewindows:
         self.state = "menu"
         self.menu_items = ["1 - Start Game", "2 - Highscores", "3 - Instructions", "4 - Exit"]
         size_ofbox = (270, 45)
-        color_ofbox = (40, 80, 180)
+        color_ofbox = (118,118,118)
         pos_ofbox  = (100, 120)
-        text_menucolor = (255, 255, 0)
+        text_menucolor = (252, 233, 79)
         text_menupos = (70, 80)
+        background_img = pygame.image.load("menu_bg.png").convert()
 
         while self.running:
             for event in pygame.event.get():
@@ -35,9 +36,10 @@ class pygamewindows:
                 elif event.type == pygame.KEYDOWN and event.key == pygame.K_4 and self.state == "menu":
                     self.running = False
                 
-            self.screen.fill("Purple")
+            self.screen.fill("Black")
             if self.state == "menu":
                 y = 0
+                self.screen.blit(background_img,(0,0)) 
                 for item in self.menu_items:
                     box = pygame.Surface(size_ofbox)
                     box.fill(color_ofbox)
