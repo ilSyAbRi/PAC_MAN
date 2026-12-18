@@ -6,17 +6,17 @@ class pygamewindows:
         self.screen = pygame.display.set_mode((width, height))
         self.running = True
         pygame.display.set_caption(title)
-        self.front = pygame.font.SysFont("monospace",24)
+        self.front = pygame.font.SysFont("nanumsquareround", 20, bold=True)
         self.state = "menu"
         self.menu_items = ["1 - Start Game", "2 - Highscores", "3 - Instructions", "4 - Exit"]
         size_ofbox = (270, 45)
-        color_ofbox = (118,118,118)
-        pos_ofbox  = (100, 120)
-        text_menucolor = (252, 233, 79)
-        text_menupos = (70, 80)
+        color_ofbox = (38, 36, 66)
+        pos_ofbox = (265, 200)
+        text_menucolor = (246, 238, 220)
+        text_menupos = (140, 190)
         background_img = pygame.image.load("menu_celeste.png").convert()
         game_img = pygame.image.load("game_celeste.png").convert()
-        banner_img = pygame.image.load("btn_celeste.png").convert()
+        banner_img = pygame.image.load("btn_celeste.png").convert_alpha()
         highscores_img = pygame.image.load("highscores_celeste.png").convert()
         instructions_img = pygame.image.load("instructions_celeste.png").convert()
 
@@ -45,12 +45,10 @@ class pygamewindows:
                 y = 0
                 self.screen.blit(background_img,(0,0)) 
                 for item in self.menu_items:
-                    box = pygame.Surface(size_ofbox)
-                    box.fill(color_ofbox)
-                    self.screen.blit(box,(pos_ofbox[0], pos_ofbox[1] + y))
+                    self.screen.blit(banner_img, (pos_ofbox[0], pos_ofbox[1] + y))
 
                     text_menu = self.front.render(item, True, text_menucolor)
-                    self.screen.blit(text_menu, (pos_ofbox[0] + 15, pos_ofbox[1] + y + 10))
+                    self.screen.blit(text_menu, (pos_ofbox[0] + 22, pos_ofbox[1] + y + 11))
                     y = y + 70
             elif self.state == "game":
                 self.screen.blit(game_img,(0,0)) 
