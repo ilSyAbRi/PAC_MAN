@@ -49,6 +49,10 @@ class pygamewindows:
                     self.running = False
                 elif event.type == pygame.KEYDOWN and event.key == pygame.K_p and self.state == "game":
                     self.stopped = not self.stopped
+                elif event.type == pygame.KEYDOWN and event.key == pygame.K_n and self.state == "game":
+                    self.stopped = False
+                    self.level += 1
+                    self.time_left = 90
             
 
             self.screen.fill("Black")
