@@ -8,11 +8,12 @@ class pygamewindows:
         pygame.display.set_caption(title)
         self.front = pygame.font.SysFont("monospace",24)
         self.state = "menu"
-        size_ofbox = (200, 45)
+        self.menu_items = ["1 - Start Game", "2 - Highscores", "3 - Instructions", "4 - Exit"]
+        size_ofbox = (270, 45)
         color_ofbox = (40, 80, 180)
         pos_ofbox  = (100, 120)
-        text_imgcolor = (255, 255, 0)
-        text_imgpos = (70, 80)
+        text_menucolor = (255, 255, 0)
+        text_menupos = (70, 80)
 
         while self.running:
             for event in pygame.event.get():
@@ -24,18 +25,36 @@ class pygamewindows:
                     self.state = "game"
                 elif event.type == pygame.KEYDOWN and event.key == pygame.K_m:
                     self.state = "menu"
+
+                elif event.type == pygame.KEYDOWN and event.key == pygame.K_1 and self.state == "menu":
+                    self.state = "game"
+                elif event.type == pygame.KEYDOWN and event.key == pygame.K_2 and self.state == "menu":
+                    self.state = "highscores"
+                elif event.type == pygame.KEYDOWN and event.key == pygame.K_3 and self.state == "menu":
+                    self.state = "instructions"
+                elif event.type == pygame.KEYDOWN and event.key == pygame.K_4 and self.state == "menu":
+                    self.running = False
                 
             self.screen.fill("Purple")
             if self.state == "menu":
-                text_img = self.front.render("MENU(Press space)", True, text_imgcolor)
-                self.screen.blit(text_img,text_imgpos)
-            elif self.state == "game":
-                text_img = self.front.render("GAME (Press M)", True, text_imgcolor)
-                self.screen.blit(text_img, text_imgpos)
-            box = pygame.Surface(size_ofbox)
-            box.fill(color_ofbox)
-            self.screen.blit(box, pos_ofbox)
+                y = 0
+                for item in self.menu_items:
+                    box = pygame.Surface(size_ofbox)
+                    box.fill(color_ofbox)
+                    self.screen.blit(box,(pos_ofbox[0], pos_ofbox[1] + y))
 
+                    text_menu = self.front.render(item, True, text_menucolor)
+                    self.screen.blit(text_menu, (pos_ofbox[0] + 15, pos_ofbox[1] + y + 10))
+                    y = y + 70
+            elif self.state == "game":
+                text_test = self.front.render("GAME (Press M) test ", True, text_menucolor)
+                self.screen.blit(text_test, text_menupos)
+            elif self.state == "highscores":
+                text_test = self.front.render("highscores (Pess M) test", True, text_menucolor)
+                self.screen.blit(text_test, text_menupos)
+            elif self.state == "instructions":
+                text_test = self.front.render("instructions (Press M) test", True, text_menucolor)
+                self.screen.blit(text_test, text_menupos)
             pygame.display.flip()
         pygame.quit()
 
