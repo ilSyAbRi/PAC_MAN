@@ -17,7 +17,6 @@ class Config:
 
     def __post_init__(self):
         expected_lvl_data= ["level", "width", "height"]
-
         if not isinstance(self.highscores_file, str):
             raise ConfigFormatError("highscores_file has to be a string")
         if not self.highscores_file.endswith(".json"):

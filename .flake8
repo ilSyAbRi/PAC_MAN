@@ -5,6 +5,3 @@ exclude =
     __pycache__,
     .venv,
     venv,
-    mlx-2.2,
-    build,
-    dist
