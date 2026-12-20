@@ -45,7 +45,7 @@ class Config(BaseModel):
 
     @field_validator("levels")
     @classmethod
-    def has_two_levels(cls, value):
+    def has_ten_levels(cls, value):
         if len(value) < 10:
             raise ValidationError("Must have at least 10 levels")
         return cls.default_levels
