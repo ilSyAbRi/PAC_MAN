@@ -28,7 +28,8 @@ class pygamewindows:
         self.heart_img = pygame.image.load("heart_celeste.png")
 
     def draw_words(self,words, width, height, font, color):
-        soft = (color[0] // 2 , color[1] // 2 , color [2] // 2)
+        soft = ((color[0] + 36) // 2, (color[1] + 34) // 2, (color[2] + 62) // 2)
+        whisper = ((soft[0] + 36) // 2, (soft[1] + 34) // 2, (soft[2] + 62) // 2)
         x = width
         for letter in words:
             if letter == " ":
@@ -40,10 +41,11 @@ class pygamewindows:
                         if data_to_draw[row][col] == "#":
                             self.screen.set_at((x + col + 1, row + height + 1), (20, 16, 34))
                             self.screen.set_at((x + col, row + height), color)
-                            self.screen.set_at((x + col + 1, row + height + 1), (20, 16, 34))
                         elif data_to_draw[row][col] == "+":
                             self.screen.set_at((x + col, row + height), soft)
-                x += len(data_to_draw[0]) + 2
+                        elif data_to_draw[row][col] == ":":
+                            self.screen.set_at((x + col, row + height), whisper)
+                x += len(data_to_draw[0]) + 1
 
     def run(self):
         while self.running:
