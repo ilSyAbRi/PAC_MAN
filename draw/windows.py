@@ -14,7 +14,7 @@ class pygamewindows:
         self.lives = 3
         self.score = 0
         self.level = 1
-        self.time_left = 90
+        self.time_left = 20
         self.menu_items = ["1 - Start Game", "2 - Highscores", "3 - Instructions", "4 - Exit"]
         self.pos_ofbox = (265, 200)
         self.text_menucolor = (204, 198, 190)
@@ -36,7 +36,7 @@ class pygamewindows:
         self.lives = 3
         self.score = 0
         self.level = 1
-        self.time_left = 90
+        self.time_left = 20
         self.reset_timer = time.monotonic()
 
     def draw_words(self,words, width, height, font, color):
@@ -84,7 +84,7 @@ class pygamewindows:
                 elif event.type == pygame.KEYDOWN and event.key == pygame.K_n and self.state == "game":
                     self.pause = False
                     self.level += 1
-                    self.time_left = 90
+                    self.time_left = 20
                     self.reset_timer = time.monotonic()
 
             self.screen.fill((0, 0, 0))
@@ -123,7 +123,14 @@ class pygamewindows:
                     time_color = (198, 115, 113)
                 else:
                     time_color = (188, 164, 124)
-                time_x = 455 if self.time_left < 10 else 440
+                if self.time_left < 10:
+                    time_x = 455
+                elif self.time_left < 100:
+                    time_x = 450
+                elif self.time_left < 1000:
+                    time_x = 445
+                else:
+                    time_x = 440
                 self.draw_words(f"{self.time_left}s", time_x, 24, FONT_SMALL, time_color)
 
                 self.draw_words("P:", 532, 24, FONT_SMALL, N_P_color)
