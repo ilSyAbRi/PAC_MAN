@@ -165,5 +165,5 @@ class pygamewindows:
 
 
 if __name__ == "__main__":
-    win = pygamewindows(800, 800, "PAC_MAN")
+    win = pygamewindows(800, 800, "PAC MAN")
     win.run()
