@@ -15,20 +15,22 @@ class pygamewindows:
         self.score = 0
         self.level = 1
         self.time_left = 20
-        self.menu_items = ["1 - Start Game", "2 - Highscores", "3 - Instructions", "4 - Exit"]
+        self.selected = 0
+        self.menu_items = ["Start Game", "Highscores", "Instructions", "Exit"]
+        self.center_menu_items = [345, 352, 343, 382]
         self.pos_ofbox = (265, 200)
         self.text_menucolor = (204, 198, 190)
         self.text_menupos = (140, 190)
 
         self.background_img = pygame.image.load("menu_celeste.png")
         self.game_img = pygame.image.load("game_celeste1.png")
-        self.banner_img = pygame.image.load("btn_celeste.png")
+        self.banner_img = pygame.image.load("btn_unselected_celeste.png")
+        self.banner_selected_img = pygame.image.load("btn_selected_celeste.png")
         self.highscores_img = pygame.image.load("highscores_celeste.png")
         self.instructions_img = pygame.image.load("instructions_celeste.png")
         self.hud_img = pygame.image.load("hud_celeste1.png")
         self.heart_img = pygame.image.load("heart_celeste.png")
         self.pause_img = pygame.image.load("pause_celeste.png")
-        self.pause_btn_img = pygame.image.load("pause_btn_celeste.png")
 
     def start_new_game(self):
         self.state = "game"
@@ -64,21 +66,25 @@ class pygamewindows:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     self.running = False
-                elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
-                    self.running = False
-                elif event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE and self.state == "menu":
-                    self.start_new_game()
-                elif event.type == pygame.KEYDOWN and event.key == pygame.K_m:
-                    self.pause = False
+                elif event.type == pygame.KEYDOWN and event.key == pygame.K_m and self.state in ("game", "highscores", "instructions"):
                     self.state = "menu"
-                elif event.type == pygame.KEYDOWN and event.key == pygame.K_1 and self.state == "menu":
-                    self.start_new_game()
-                elif event.type == pygame.KEYDOWN and event.key == pygame.K_2 and self.state == "menu":
-                    self.state = "highscores"
-                elif event.type == pygame.KEYDOWN and event.key == pygame.K_3 and self.state == "menu":
-                    self.state = "instructions"
-                elif event.type == pygame.KEYDOWN and event.key == pygame.K_4 and self.state == "menu":
-                    self.running = False
+                elif event.type == pygame.KEYDOWN and event.key == pygame.K_DOWN and self.state == "menu":
+                    self.selected += 1
+                    if self.selected > 3:
+                        self.selected = 0
+                elif event.type == pygame.KEYDOWN and event.key == pygame.K_UP and self.state == "menu":
+                    self.selected -= 1
+                    if self.selected < 0:
+                        self.selected = 3
+                elif event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN and self.state == "menu":
+                    if self.selected == 0:
+                        self.start_new_game()
+                    elif self.selected == 1:
+                        self.state = "highscores"
+                    elif self.selected == 2:
+                        self.state = "instructions"
+                    elif self.selected == 3:
+                        self.running = False
                 elif event.type == pygame.KEYDOWN and event.key == pygame.K_p and self.state == "game":
                     self.pause = not self.pause
                 elif event.type == pygame.KEYDOWN and event.key == pygame.K_n and self.state == "game":
@@ -90,11 +96,19 @@ class pygamewindows:
             self.screen.fill((0, 0, 0))
             if self.state == "menu":
                 y = 0
+                i = 0
+                selected_item = 0
                 self.screen.blit(self.background_img, (0, 0))
                 for item in self.menu_items:
-                    self.screen.blit(self.banner_img, (self.pos_ofbox[0], self.pos_ofbox[1] + y))
-                    self.draw_words(item, self.pos_ofbox[0] + 62, self.pos_ofbox[1] + y + 15, FONT_MEDIUM, self.text_menucolor)
+                    if i == self.selected:
+                        self.screen.blit(self.banner_selected_img, (self.pos_ofbox[0], self.pos_ofbox[1] + y))
+                        self.draw_words(item, self.center_menu_items[selected_item], self.pos_ofbox[1] + y + 15, FONT_MEDIUM, (182, 178, 180))
+                    else:
+                        self.screen.blit(self.banner_img, (self.pos_ofbox[0], self.pos_ofbox[1] + y))
+                        self.draw_words(item, self.center_menu_items[selected_item], self.pos_ofbox[1] + y + 15, FONT_MEDIUM, (134, 130, 144))
                     y = y + 70
+                    i += 1
+                    selected_item += 1
             elif self.state == "game":
                 self.screen.blit(self.game_img, (0, 60))
                 self.screen.blit(self.hud_img, (0, 0))
@@ -161,6 +175,7 @@ class pygamewindows:
                 self.draw_words("instructions (Press M) test", self.text_menupos[0], 240, FONT_MEDIUM, self.text_menucolor)
 
             pygame.display.flip()
+            time.sleep(1 / 60)
         pygame.quit()
 
 
