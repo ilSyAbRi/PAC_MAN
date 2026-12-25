@@ -294,35 +294,30 @@ def parser_start(cfg_path: str) -> Config:
                 )
                 config_raw = json.loads(cleaned)
             except (json.JSONDecodeError) as e:
-                raise ConfigFormatError(
-                    f"Invalid json Format: line {e.lineno}"
+                logger.warning(f"Invalid json Format: line {e.lineno}, applying defaults")
+                config = Config()
+                return config
+            if not isinstance(config_raw, dict):
+                logger.warning(
+                    "Config file must be a dictionary, applying defaults"
                 )
-            try:
-                if not isinstance(config_raw, dict):
+                config = Config()
+            else:
+                config = Config(**config_raw)
+
+                extras = config.__pydantic_extra__ or {}
+                for extra_cfg in extras:
                     logger.warning(
-                        "Config file must be a dictionary, applying defaults"
+                        f"Unknown key detected and ignored: {extra_cfg}"
                     )
-                    config = Config()
-                else:
-                    config = Config(**config_raw)
-
-                    extras = config.__pydantic_extra__ or {}
-                    for extra_cfg in extras:
-                        logger.warning(
-                            f"Unknown key detected and ignored: {extra_cfg}"
-                        )
-                    model_keys = set(Config.model_fields.keys())
-                    config_keys = set(config_raw.keys())
-                    for missing in model_keys - config_keys:
-                        logger.warning(
-                            f"Missing key in config file: {missing},"
-                            " applying default")
-            except ValidationError as e:
-                raise ConfigValidationError(f"Config validation error: {e}")
+                model_keys = set(Config.model_fields.keys())
+                config_keys = set(config_raw.keys())
+                for missing in model_keys - config_keys:
+                    logger.warning(
+                        f"Missing key in config file: {missing},"
+                        " applying default")
     except (OSError, UnicodeDecodeError) as e:
-        raise ConfigFileError(f"Config file error: {e}")
-
-
-
-
+        logger.warning(f"Config file error: {e}, applying defaults")
+        config = Config()
+        return config
     return config
