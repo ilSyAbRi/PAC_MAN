@@ -1,7 +1,7 @@
 from sys import stderr, exit, argv
 from src.exceptions import ConfigError, ConfigFileError
 # import src.parser as parser
-import src.pyparser as parser
+import src.parser as parser
 
 def main():
     try:
