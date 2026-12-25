@@ -4,15 +4,9 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     field_validator,
-    ValidationError,
 )
 import json
 from typing import Any, ClassVar
-from src.exceptions import (
-    ConfigFileError,
-    ConfigFormatError,
-    ConfigValidationError,
-)
 import logging
 
 logger = logging.getLogger(__name__)
@@ -123,8 +117,6 @@ class Config(BaseModel):
     DEFAULT_LEVEL_TIME_LIMIT: ClassVar[int] = 90
     MIN_TIME_LIMIT: ClassVar[int] = 1
     MAX_TIME_LIMIT: ClassVar[int] = 3600
-
-
 
     highscores_file: str = "highscores.json"
     levels: tuple[LevelConfig, ...] = default_levels
@@ -294,7 +286,8 @@ def parser_start(cfg_path: str) -> Config:
                 )
                 config_raw = json.loads(cleaned)
             except (json.JSONDecodeError) as e:
-                logger.warning(f"Invalid json Format: line {e.lineno}, applying defaults")
+                logger.warning(f"Invalid json Format:"
+                               f" line {e.lineno}, applying defaults")
                 config = Config()
                 return config
             if not isinstance(config_raw, dict):
