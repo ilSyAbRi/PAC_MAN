@@ -1,12 +1,12 @@
 from sys import stderr, exit, argv
 import src.parser as parser
-import src.mazefile as mazegen
+import src.maze as maze
 
 def load_config(cfg_path: str) -> parser.Config:
     return parser.parser_start(cfg_path)
 
 def load_mazes(config: parser.Config):
-    return mazegen.gen_maze(config)
+    return maze.gen_mazelist(config)
 
 
 def main() -> None:
@@ -17,19 +17,12 @@ def main() -> None:
             exit(1)
         config = load_config(argv[1])
         mazes = load_mazes(config)
+        player_spawn_pos = maze.get_player_spawn_pos(mazes[4])
+        super_pacgums_pos = maze.get_super_pacgums_pos(mazes[4])
+        # ghost_spawn_pos = maze.get_ghost_spawn_pos(mazes[3])
 
 
-        #test print mazes
-        for x, row in enumerate(mazes[9].maze):
-            for y, cell in enumerate(row):
-                if cell == 15:
-                    print("#", end=" ")
-                else:
-                    if cell == 0:
-                        print(" ", end=" ")
-                    else:
-                        print("C", end=" ")
-            print()
+
     except Exception as e:
         print(e, file=stderr)
         exit(1)
