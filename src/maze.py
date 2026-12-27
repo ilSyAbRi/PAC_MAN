@@ -1,12 +1,18 @@
-from time import sleep
-
 from mazegenerator import MazeGenerator
+import random
 
 N: int = 1
 E: int = 2
 S: int = 4
 W: int = 8
 ALL_WALLS = 15
+
+LEFT = (0,-1)
+RIGHT = (0,1)
+UP = (-1,0)
+DOWN = (1,0)
+
+directions = [LEFT, RIGHT,UP, DOWN]
 
 def gen_mazelist(config):
     maze_list = []
@@ -28,12 +34,8 @@ def gen_mazelist(config):
 
 
 def get_player_spawn_pos(maze):
-    # print(maze._width)
-    # print(maze._height)
 
-
-    if maze._width % 2 == 0:
-
+    if maze._height % 2 == 0:
         mid_x = maze._height // 2 -1
     else:
         mid_x = maze._height // 2
@@ -44,6 +46,14 @@ def get_player_spawn_pos(maze):
         mid_y = maze._width // 2
 
     middle_pos = (mid_x, mid_y)
+
+    while maze.maze[middle_pos[0]][middle_pos[1]] == 15:
+        for d in directions:
+            mid_x = middle_pos[0] + d[0]
+            mid_y = middle_pos[1] + d[1]
+            if maze._maze[mid_x][mid_y] != 15:
+                middle_pos = (mid_x, mid_y)
+                break
 
     for x, row in enumerate(maze.maze):
         for y, col in enumerate(row):
@@ -57,21 +67,71 @@ def get_player_spawn_pos(maze):
     return middle_pos
 
 def get_super_pacgums_pos(maze):
-    top_left = 0, 0
-    top_right  = 0, maze._width -1
-    bot_left = maze._height -1, 0
-    bot_right = maze._height -1, maze._width -1
 
-    spawn_points = [top_left, top_right, bot_left, bot_right]
+    last_column = maze._width - 1
+    last_row = maze._height - 1
 
-    # for x, row in enumerate(maze.maze):
-    #         for y, col in enumerate(row):
-    #             print(col, end='')
-    #         print()
+    spawn_pts = {
+        "top_left": (0, 0),
+        "top_right": (0, last_column),
+        "bot_left": (last_row, 0),
+        "bot_right": (last_row, last_column)
+    }
 
-    return spawn_points
+    return spawn_pts
 
 def get_ghost_spawn_pos(maze):
-     top_left = [(0,1), (1,0)]
-     top_right  = [0, maze._width -2], [1, maze._width -1]
-     bot_left
+
+    last_column = maze._width - 1
+    last_row = maze._height - 1
+
+    potential_pos = {
+        "top_left": [(0,1), (1,0)],
+        "top_right": [(0, last_column - 1), (1, last_column)],
+        "bot_left": [(last_row - 1, 0),(last_row, 1)],
+        "bot_right": [
+            (last_row, last_column - 1), (last_row - 1, last_column)]
+    }
+
+    for location, options in potential_pos.items():
+        for option in options:
+            x,y = option
+            if maze.maze[x][y] != ALL_WALLS:
+                potential_pos[location] = option
+                break
+    return potential_pos
+
+def get_excluded_pos(maze, player_spawn_pos, super_pacgums_pos):
+    excluded = set()
+    for x, row in enumerate(maze.maze):
+        for y, col in enumerate(row):
+            if maze.maze[x][y] == ALL_WALLS:
+                excluded.add((x,y))
+    excluded.add(player_spawn_pos)
+    excluded.update(super_pacgums_pos.values())
+
+    return excluded
+
+
+def get_pacgums_pos(maze, pacgum_count, excluded):
+    available_spots = set()
+    for x, row in enumerate(maze.maze):
+        for y, col in enumerate(row):
+            if (x,y) not in excluded:
+                available_spots.add((x,y))
+
+    n_spots = len(available_spots)
+    if pacgum_count >= n_spots:
+        return available_spots
+    else:
+        sparse_pacgums = set()
+        place_rate = (pacgum_count / n_spots) * 100
+        while len(sparse_pacgums) < pacgum_count:
+            for spot in available_spots:
+                if len(sparse_pacgums) == pacgum_count:
+                    break
+                is_success = random.randint(0, 100) < place_rate
+                if is_success:
+                    sparse_pacgums.add(spot)
+
+        return (sparse_pacgums)
