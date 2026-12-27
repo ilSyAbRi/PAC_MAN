@@ -19,7 +19,6 @@ def main() -> None:
             exit(1)
         config = load_config(argv[1])
         mazes = load_mazes(config)
-        print(type(mazes[0]))
         player_spawn_pos = maze.get_player_spawn_pos(
             mazes[3])
         super_pacgums_pos = maze.get_super_pacgums_pos(mazes[3])
@@ -28,6 +27,25 @@ def main() -> None:
             mazes[3], player_spawn_pos, super_pacgums_pos)
         pacgums_pos = maze.get_pacgums_pos(
             mazes[3],config.pacgum_count, excluded)
+
+        for x, row in enumerate(mazes[3].maze):
+            for y, col in enumerate(row):
+                if mazes[3].maze[x][y] == 15:
+                    print(f"███|", end ='')
+                elif (x,y) == player_spawn_pos:
+                    print("P  |", end ='')
+                elif (x,y) in super_pacgums_pos.values():
+                    print("SP |", end ='')
+                elif (x,y) in ghost_spawn_pos.values():
+                    print("GH |", end ='')
+                elif (x,y) in pacgums_pos:
+                    print("PAC|", end ='')
+
+
+
+                else:
+                    print(f"{col:3}|", end ='')
+            print()
 
 
 

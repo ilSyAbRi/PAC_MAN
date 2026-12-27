@@ -55,15 +55,7 @@ def get_player_spawn_pos(maze):
                 middle_pos = (mid_x, mid_y)
                 break
 
-    for x, row in enumerate(maze.maze):
-        for y, col in enumerate(row):
-            if (x,y) == middle_pos:
-                print(f"P  |", end ='')
-            elif maze._maze[x][y] == 15:
-                print(f"███|", end ='')
-            else:
-                print(f"{col:3}|", end ='')
-        print()
+
     return middle_pos
 
 def get_super_pacgums_pos(maze):
