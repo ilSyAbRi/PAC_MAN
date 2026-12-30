@@ -1,5 +1,4 @@
 import time
-
 import pygame
 from my_font import FONT_BIG, FONT_MEDIUM, FONT_SMALL
 
