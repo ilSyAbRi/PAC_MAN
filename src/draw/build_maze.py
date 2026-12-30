@@ -48,8 +48,8 @@ class BuildMaze:
         return (west,south,east,north)
 
     def draw_rectangle(self, rect_x, rect_y, width, height, color):
-        for x in range(len(rect_x, rect_x + width)):
-            for y in range(len(rect_y, rect_y + height)):
+        for x in range(rect_x, rect_x + width):
+            for y in range(rect_y, rect_y + height):
                 self.screen.set_at((x, y), color)
 
     def draw(self):
