@@ -329,7 +329,7 @@ def parser_start(cfg_path: str) -> Config:
                 config_raw = json.loads(cleaned)
             except (json.JSONDecodeError) as e:
                 logger.warning(f"Invalid json Format:"
-                               f" line {e.lineno}, applying defaults")
+                            f" line {e.lineno}, applying defaults")
                 config = Config()
                 return config
             if not isinstance(config_raw, dict):

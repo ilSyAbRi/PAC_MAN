@@ -1,136 +1,115 @@
-from mazegenerator import MazeGenerator
-import random
+import logging
 
-N: int = 1
-E: int = 2
-S: int = 4
-W: int = 8
+WALL_NORTH: int = 1
+WALL_EAST: int = 2
+WALL_SOUTH: int = 4
+WALL_WEST: int = 8
 ALL_WALLS = 15
 
-LEFT = (0,-1)
-RIGHT = (0,1)
-UP = (-1,0)
-DOWN = (1,0)
+Direction = tuple[int, int]
 
-directions = [LEFT, RIGHT,UP, DOWN]
+UP: Direction = (0, -1)
+DOWN: Direction = (0, 1)
+RIGHT: Direction = (1, 0)
+LEFT: Direction = (-1, 0)
 
+DIRECTIONS = {UP, DOWN, LEFT, RIGHT}
+
+
+WALL_BIT = {
+    UP: WALL_NORTH,
+    RIGHT: WALL_EAST,
+    DOWN: WALL_SOUTH,
+    LEFT: WALL_WEST
+}
 
 class Maze:
-    def __init__(self, grid, pacgum_count):
-        #to be built
-        pass
+    def __init__(self, grid):
+        self.grid = grid
+        self.height = len(grid)
+        self.width = len(grid[0])
+        self.open_cells = self._get_open_cells()
+        self.center = self._get_center()
+        self.corners = self._get_corners()
 
     @classmethod
-    def gen_mazelist(cls, config):
-        maze_list = []
+    def generate(cls, size, seed):
+        try:
+            from mazegenerator import MazeGenerator
+        except ImportError as e:
+            logging.warning(f"couldn't import MazeGenerator, Error: {e}")
+            return None
+        try:
+            maze_generator = MazeGenerator(size,
+                                perfect=False,
+                                seed = seed)
+        except Exception as e:
+            logging.warning(f"Maze generation failed, Error:{e}")
+            return None
+        return cls(maze_generator.maze)
 
-        for idx, level in enumerate(config.levels):
-            size = (level.width, level.height)
-            exit = (level.width - 1, level.height - 1)
-
-            seed = config.seed if idx == 0 else 0
-
-            maze = MazeGenerator(size,
-                                perfect = False,
-                                entry_cell = (0, 0),
-                                exit_cell = exit,
-                                seed = seed
-                            )
-            maze_list.append(maze)
-        return maze_list
-
-    @classmethod
-    def get_player_spawn_pos(cls, maze):
-
-        if maze._height % 2 == 0:
-            mid_x = maze._height // 2 -1
-        else:
-            mid_x = maze._height // 2
-
-        if maze._width % 2 == 0:
-            mid_y = maze._width // 2 -1
-        else:
-            mid_y = maze._width // 2
-
-        middle_pos = (mid_x, mid_y)
-
-        while maze.maze[middle_pos[0]][middle_pos[1]] == 15:
-            for d in directions:
-                mid_x = middle_pos[0] + d[0]
-                mid_y = middle_pos[1] + d[1]
-                if maze._maze[mid_x][mid_y] != 15:
-                    middle_pos = (mid_x, mid_y)
-                    break
-
-        return middle_pos
-
-    @classmethod
-    def get_super_pacgums_pos(cls, maze):
-        last_column = maze._width - 1
-        last_row = maze._height - 1
-
-        spawn_pts = {
-            "top_left": (0, 0),
-            "top_right": (0, last_column),
-            "bot_left": (last_row, 0),
-            "bot_right": (last_row, last_column)
-        }
-        return spawn_pts
-
-    @classmethod
-    def get_ghost_spawn_pos(cls, maze):
-
-        last_column = maze._width - 1
-        last_row = maze._height - 1
-
-        potential_pos = {
-            "top_left": [(0,1), (1,0)],
-            "top_right": [(0, last_column - 1), (1, last_column)],
-            "bot_left": [(last_row - 1, 0),(last_row, 1)],
-            "bot_right": [
-                (last_row, last_column - 1), (last_row - 1, last_column)]
+    def _get_open_cells(self):
+        return {
+        (x,y)
+        for x in range(self.width)
+        for y in range(self.height)
+        if self.grid[y][x] != ALL_WALLS
         }
 
-        for location, options in potential_pos.items():
-            for option in options:
-                x,y = option
-                if maze.maze[x][y] != ALL_WALLS:
-                    potential_pos[location] = option
-                    break
-        return potential_pos
+    def _get_center(self):
+        mid_x = self.width // 2
+        mid_y = self.height // 2
 
-    @classmethod
-    def get_excluded_pos(cls, maze, player_spawn_pos, super_pacgums_pos):
-        excluded = set()
-        for x, row in enumerate(maze.maze):
-            for y, col in enumerate(row):
-                if maze.maze[x][y] == ALL_WALLS:
-                    excluded.add((x,y))
-        excluded.add(player_spawn_pos)
-        excluded.update(super_pacgums_pos.values())
+        best_x = mid_x
+        best_y = mid_y
 
-        return excluded
+        if (mid_x, mid_y) not in self.open_cells:
+            best_distance  = self.width * self.height
+            for y in range(self.height):
+                for x in range(self.width):
+                    if (x, y) in self.open_cells:
+                        distance = abs(mid_x - x) + abs(mid_y - y)
+                        if distance < best_distance:
+                            best_distance = distance
+                            best_x = x
+                            best_y = y
+            return (best_x, best_y)
+        return (mid_x, mid_y)
 
-    @classmethod
-    def get_pacgums_pos(cls, maze, pacgum_count, excluded):
-        available_spots = set()
-        for x, row in enumerate(maze.maze):
-            for y, col in enumerate(row):
-                if (x,y) not in excluded:
-                    available_spots.add((x,y))
+    def _get_corners(self):
+        last_column = self.width - 1
+        last_row = self.height - 1
+        corners = {(0, 0),
+                    (last_column, 0),
+                    (0, last_row),
+                    (last_column, last_row)}
+        return corners
 
-        n_spots = len(available_spots)
-        if pacgum_count >= n_spots:
-            return available_spots
-        else:
-            sparse_pacgums = set()
-            place_rate = (pacgum_count / n_spots) * 100
-            while len(sparse_pacgums) < pacgum_count:
-                for spot in available_spots:
-                    if len(sparse_pacgums) == pacgum_count:
-                        break
-                    is_success = random.randint(0, 100) < place_rate
-                    if is_success:
-                        sparse_pacgums.add(spot)
+    def can_move(self, pos, direction):
+            x, y = pos
+            xdir, ydir = direction
 
-            return (sparse_pacgums)
+            new_x = x + xdir
+            new_y = y + ydir
+
+            if not (self.width > new_x >= 0 and self.height > new_y >= 0):
+                return False
+
+            curent_cell = self.grid[y][x]
+
+            if (new_x, new_y) not in self.open_cells:
+                return False
+
+            if curent_cell & WALL_BIT[direction] != 0:
+                return False
+            return True
+
+    def neighbors(self, pos):
+        neighs = []
+        for dir in DIRECTIONS:
+            if self.can_move(pos, dir):
+                x, y = pos
+                dx, dy = dir
+                nx, ny = x + dx, y + dy
+                neighs.append((nx, ny))
+        return neighs
