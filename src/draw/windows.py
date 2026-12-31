@@ -1,10 +1,13 @@
 import time
 import pygame
-from my_font import FONT_BIG, FONT_MEDIUM, FONT_SMALL
+from src.draw.my_font import FONT_BIG, FONT_MEDIUM, FONT_SMALL
+from src.draw.build_maze_helper import BuildMaze
 
 
 class pygamewindows:
-    def __init__(self, width, height, title):
+    def __init__(self, width, height, title, config, mazes):
+        self.config = config
+        self.mazes = mazes
         pygame.init()
         self.screen = pygame.display.set_mode((width, height))
         self.running = True
@@ -12,35 +15,39 @@ class pygamewindows:
         self.state = "menu"
         self.pause = False
         self.reset_timer = time.monotonic()
-        self.lives = 3
+        self.lives = config.lives
         self.score = 0
         self.level = 1
-        self.time_left = 20
+        self.time_left = config.level_time_limit
         self.selected = 0
         self.menu_items = ["Start Game", "Highscores", "Instructions", "Exit"]
         self.center_menu_items = [345, 352, 343, 382]
         self.pos_ofbox = (265, 200)
         self.text_menucolor = (204, 198, 190)
         self.text_menupos = (140, 190)
+        self.maze = BuildMaze(self.screen, self.mazes[0].maze)
 
-        self.background_img = pygame.image.load("menu_celeste.png")
-        self.game_img = pygame.image.load("game_celeste1.png")
-        self.banner_img = pygame.image.load("btn_unselected_celeste.png")
-        self.banner_selected_img = pygame.image.load("btn_selected_celeste.png")
-        self.highscores_img = pygame.image.load("highscores_celeste.png")
-        self.instructions_img = pygame.image.load("instructions_celeste.png")
-        self.hud_img = pygame.image.load("hud_celeste1.png")
-        self.heart_img = pygame.image.load("heart_celeste.png")
-        self.pause_img = pygame.image.load("pause_celeste.png")
+        self.background_img = pygame.image.load("src/draw/menu_celeste.png")
+        self.game_img = pygame.image.load("src/draw/game_celeste1.png")
+        self.banner_img = pygame.image.load("src/draw/btn_unselected_celeste.png")
+        self.banner_selected_img = pygame.image.load(
+            "src/draw/btn_selected_celeste.png"
+        )
+        self.highscores_img = pygame.image.load("src/draw/highscores_celeste.png")
+        self.instructions_img = pygame.image.load("src/draw/instructions_celeste.png")
+        self.hud_img = pygame.image.load("src/draw/hud_celeste1.png")
+        self.heart_img = pygame.image.load("src/draw/heart_celeste.png")
+        self.pause_img = pygame.image.load("src/draw/pause_celeste.png")
 
     def start_new_game(self):
         self.state = "game"
         self.pause = False
-        self.lives = 3
+        self.lives = self.config.lives
         self.score = 0
         self.level = 1
-        self.time_left = 20
+        self.time_left = self.config.level_time_limit
         self.reset_timer = time.monotonic()
+        self.maze = BuildMaze(self.screen, self.mazes[0].maze)
 
     def draw_words(self, words, width, height, font, color):
         soft = ((color[0] + 36) // 2, (color[1] + 34) // 2, (color[2] + 62) // 2)
@@ -117,7 +124,10 @@ class pygamewindows:
                 ):
                     self.pause = False
                     self.level += 1
-                    self.time_left = 20
+                    if self.level > len(self.mazes):
+                        self.level = 1
+                    self.time_left = self.config.level_time_limit
+                    self.maze = BuildMaze(self.screen, self.mazes[self.level - 1].maze)
                     self.reset_timer = time.monotonic()
 
             self.screen.fill((0, 0, 0))
@@ -156,6 +166,7 @@ class pygamewindows:
             elif self.state == "game":
                 self.screen.blit(self.game_img, (0, 60))
                 self.screen.blit(self.hud_img, (0, 0))
+                self.maze.draw()
                 if not self.pause:
                     now = time.monotonic()
                     if now - self.reset_timer >= 1:
@@ -239,8 +250,3 @@ class pygamewindows:
             pygame.display.flip()
             time.sleep(1 / 60)
         pygame.quit()
-
-
-if __name__ == "__main__":
-    win = pygamewindows(800, 800, "PAC MAN")
-    win.run()
