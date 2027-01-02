@@ -1,7 +1,5 @@
 from sys import stderr, exit, argv
 from src.parser import Config
-import src.maze as maze
-from src.maze import Maze
 from src.game import Game
 
 def main() -> None:
@@ -12,7 +10,7 @@ def main() -> None:
             exit(1)
         config = Config.parse_file(argv[1])
         game = Game(config)
-        if game.load_level(5) and game.level is not None:
+        if game.load_level(1) and game.level is not None:
             game.level.debug_print()
 
     except Exception as e:

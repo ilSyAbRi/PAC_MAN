@@ -12,6 +12,7 @@ UP: Direction = (0, -1)
 DOWN: Direction = (0, 1)
 RIGHT: Direction = (1, 0)
 LEFT: Direction = (-1, 0)
+STOP: Direction = (0, 0)
 
 DIRECTIONS = {UP, DOWN, LEFT, RIGHT}
 
