@@ -128,6 +128,48 @@ class Config(BaseModel):
     seed: int = 42
     level_time_limit: int = 90
 
+
+    @classmethod
+    def parse_file(cls, cfg_path: str) -> "Config":
+        """Load and validate configuration from a JSON file."""
+        try:
+            with open(cfg_path, mode="r", encoding="utf-8") as f:
+                try:
+                    cleaned = "\n".join(
+                        "" if line.lstrip().startswith("#") else line
+                        for line in f
+                    )
+                    config_raw = json.loads(cleaned)
+                except (json.JSONDecodeError) as e:
+                    logger.warning(f"Invalid json Format:"
+                                f" line {e.lineno}, applying defaults")
+                    config = cls()
+                    return config
+                if not isinstance(config_raw, dict):
+                    logger.warning(
+                        "Config file must be a dictionary, applying defaults"
+                    )
+                    config = cls()
+                else:
+                    config = cls(**config_raw)
+
+                    extras = config.__pydantic_extra__ or {}
+                    for extra_cfg in extras:
+                        logger.warning(
+                            f"Unknown key detected and ignored: {extra_cfg}"
+                        )
+                    model_keys = set(cls.model_fields.keys())
+                    config_keys = set(config_raw.keys())
+                    for missing in model_keys - config_keys:
+                        logger.warning(
+                            f"Missing key in config file: {missing},"
+                            " applying default")
+        except (OSError, UnicodeDecodeError) as e:
+            logger.warning(f"Config file error: {e}, applying defaults")
+            return cls()
+        return config
+
+
     @field_validator("highscores_file", mode="before")
     @classmethod
     def validate_highscores_file(cls, value: Any) -> str:
@@ -287,7 +329,7 @@ def parser_start(cfg_path: str) -> Config:
                 config_raw = json.loads(cleaned)
             except (json.JSONDecodeError) as e:
                 logger.warning(f"Invalid json Format:"
-                               f" line {e.lineno}, applying defaults")
+                            f" line {e.lineno}, applying defaults")
                 config = Config()
                 return config
             if not isinstance(config_raw, dict):
