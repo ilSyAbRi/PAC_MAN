@@ -3,7 +3,7 @@ from src.parser import Config
 from src.game import Game
 
 def main() -> None:
-    try:
+    # try:
         if len(argv) < 2:
             print("Usage: python3 -m pacman <config_file>"
                   " (e.g., config.json)", file=stderr)
@@ -13,9 +13,9 @@ def main() -> None:
         if game.load_level(1) and game.level is not None:
             game.level.debug_print()
 
-    except Exception as e:
-        print(e, file=stderr)
-        exit(1)
+    # except Exception as e:
+    #     print(e, file=stderr)
+    #     exit(1)
 
 
 if __name__ == "__main__":

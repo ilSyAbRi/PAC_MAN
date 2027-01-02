@@ -87,23 +87,28 @@ class Maze:
         return corners
 
     def can_move(self, pos, direction):
-            x, y = pos
-            xdir, ydir = direction
 
-            new_x = x + xdir
-            new_y = y + ydir
+        if direction not in DIRECTIONS:
+            return False
 
-            if not (self.width > new_x >= 0 and self.height > new_y >= 0):
-                return False
+        x, y = pos
+        xdir, ydir = direction
 
-            curent_cell = self.grid[y][x]
+        new_x = x + xdir
+        new_y = y + ydir
 
-            if (new_x, new_y) not in self.open_cells:
-                return False
+        if not (self.width > new_x >= 0 and self.height > new_y >= 0):
+            return False
 
-            if curent_cell & WALL_BIT[direction] != 0:
-                return False
-            return True
+        curent_cell = self.grid[y][x]
+
+        if (new_x, new_y) not in self.open_cells:
+            return False
+
+        if curent_cell & WALL_BIT[direction] != 0:
+            return False
+
+        return True
 
     def neighbors(self, pos):
         neighs = []

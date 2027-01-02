@@ -1,6 +1,6 @@
 from src.maze import Maze, Direction, STOP
 from src.parser import Config
-
+import random
 GHOSTS = {
     "Blinky": "red",
     "Pinky": "pink",
@@ -20,6 +20,9 @@ class Character:
             x, y = self.current_pos
             dx, dy = dir
             self.current_pos = (x + dx, y + dy)
+            return True
+        else:
+            return False
 
     def respawn(self):
         self.current_pos = self.spawn_pos
